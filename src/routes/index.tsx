@@ -148,7 +148,6 @@ const graphics = [
   { name: "graphic-normal-distribution", label: "Normal Distribution (Infographic)", views: ["graphic-normal-distribution"], w: 800, h: 2600 },
   { name: "graphic-dads-day", label: "Dad's Day Bento Cake (Poster)", views: ["graphic-dads-day"], w: 1080, h: 1920 },
 { name: "graphic-mothers-day", label: "Mother's Day Bento Cake (Poster)", views: ["graphic-mothers-day", "/1000014087_50750b1e7a222781f389b0e8f0eca1e0-5_2_2026%2C%2012_34_50%20AM.jpg"], w: 1080, h: 1920 },
-  { name: "graphic-valentine-red", label: "Valentine's Bento Cake (Poster)", views: ["graphic-valentine-red", "graphic-valentine-white"], w: 1587, h: 2245 },
   { name: "graphic-recharge-poster", label: "ReCharge (Poster)", views: ["graphic-recharge-poster"], w: 2880, h: 6528 },
   { name: "graphic-pokemon-invite", label: "Pokemon Birthday Invitation", views: ["graphic-pokemon-invite"], w: 1240, h: 1748 },
 { name: "/Beige%20White%20Elegant%20Minimalist%20Bakery%20Promotion%20Instagram%20Story%20-%201.jpg", label: "Bakery Promotion (Instagram Story)", views: ["/Beige%20White%20Elegant%20Minimalist%20Bakery%20Promotion%20Instagram%20Story%20-%201.jpg", "/Beige%20White%20Elegant%20Minimalist%20Bakery%20Promotion%20Instagram%20Story%20-%204.jpg", "/Beige%20White%20Elegant%20Minimalist%20Bakery%20Promotion%20Instagram%20Story%20-%208.jpg"], w: 1080, h: 1920 },
@@ -159,19 +158,62 @@ const graphics = [
 ];
 
 const graphicColumns = (() => {
-  const cols: number[][] = [[], [], [], []];
-  graphics.forEach((_, i) => cols[i % 4].push(i));
+  const count = 4;
+  const LABEL = 0.16; // label + gap, relative to column width
+  const height = (unit: number[]) =>
+    unit.reduce((s, i) => s + graphics[i].h / graphics[i].w + LABEL, 0);
 
+  // Keep "Photoshop Website Design" directly under "Helmet Banner".
   const helmet = graphics.findIndex((g) => g.label === "Helmet Banner (Exam)");
   const below = graphics.findIndex((g) => g.label === "Photoshop Website Design (Exam)");
-  if (helmet === -1 || below === -1) return cols;
+  const paired = helmet !== -1 && below !== -1;
+  const units = graphics
+    .map((_, i) => i)
+    .filter((i) => !(paired && i === below))
+    .map((i) => (paired && i === helmet ? [i, below] : [i]));
 
-  cols.forEach((col, c) => {
-    cols[c] = col.filter((i) => i !== below);
-  });
-  const c = cols.findIndex((col) => col.includes(helmet));
-  cols[c].splice(cols[c].indexOf(helmet) + 1, 0, below);
-  return cols;
+  const cols: number[][][] = Array.from({ length: count }, () => []);
+  const colHeight = (c: number) => cols[c].reduce((s, u) => s + height(u), 0);
+  const spread = () => {
+    const hs = cols.map((_, c) => colHeight(c));
+    return Math.max(...hs) - Math.min(...hs);
+  };
+
+  // 1. Tallest first, each into the shortest column.
+  [...units]
+    .sort((a, b) => height(b) - height(a))
+    .forEach((u) => {
+      let best = 0;
+      for (let c = 1; c < count; c++) if (colHeight(c) < colHeight(best)) best = c;
+      cols[best].push(u);
+    });
+
+  // 2. Move/swap images between columns until they're even.
+  let improved = true;
+  while (improved) {
+    improved = false;
+    search: for (let a = 0; a < count; a++) {
+      for (let b = 0; b < count; b++) {
+        if (a === b) continue;
+        for (let i = 0; i < cols[a].length; i++) {
+          const before = spread();
+          const [u] = cols[a].splice(i, 1);
+          cols[b].push(u);
+          if (spread() < before - 1e-9) { improved = true; break search; }
+          cols[b].pop();
+          cols[a].splice(i, 0, u);
+          for (let j = 0; j < cols[b].length; j++) {
+            [cols[a][i], cols[b][j]] = [cols[b][j], cols[a][i]];
+            if (spread() < before - 1e-9) { improved = true; break search; }
+            [cols[a][i], cols[b][j]] = [cols[b][j], cols[a][i]];
+          }
+        }
+      }
+    }
+  }
+
+  // 3. Keep original order inside each column.
+  return cols.map((col) => col.sort((x, y) => x[0] - y[0]).flat());
 })();
 
 const reveal =
