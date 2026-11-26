@@ -115,13 +115,13 @@ type PopupKey = "cms" | "wordpress";
 const popups: Record<PopupKey, { title: string; subtitle: string; color: string; rows: string[] }> = {
   cms: {
     title: "Other CMS builders",
-    subtitle: "Fireworks Website Development",
+    // subtitle: "Fireworks Website Development",
     color: "bg-[var(--color-19)]",
     rows: otherBuilders,
   },
   wordpress: {
     title: "WordPress builders",
-    subtitle: "Fireworks Website Development",
+    // subtitle: "Fireworks Website Development",
     color: "bg-[var(--color-20)]",
     rows: wordpressBuilders,
   },
