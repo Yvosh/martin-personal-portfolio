@@ -57,64 +57,62 @@ const toolGroups: { title: string; items: string[][]; extra?: string }[] = [
 
 
 
-type Builder = { name: string; note?: string; url?: string };
-
 // Builders that already have a logo card above (WordPress, Wix, Squarespace,
 // Shopify, Duda, Figma) are intentionally left out of this list.
-const otherBuilders: Builder[] = [
-  { name: "Odoo" },
-  { name: "Vanek Agency Builder" },
-  { name: "Craft CMS", note: "PRO 5.10.1" },
-  { name: "City Park Design and Digital", note: "Uses the Duda builder" },
-  { name: "PyroCMS" },
-  { name: "Web.com" },
-  { name: "ProSites" },
-  { name: "SilverStripe CMS" },
-  { name: "Intercom" },
-  { name: "GoDaddy" },
-  { name: "OnlineChiro", url: "https://www.onlinechiro.com/" },
-  { name: "Web Force 5" },
-  { name: "WYSIWYG Editor", note: "Joomla" },
-  { name: "Foster Web Marketing", url: "https://dss.fosterwebmarketing.com/" },
-  { name: "TrailerCentral", url: "https://www.trailercentral.com/account" },
-  { name: "Octane" },
-  { name: "Beverly Hills HR", url: "https://www.beverlyhillshr.com/admin/login" },
-  { name: "AAAPOS", url: "https://aaapos.au/" },
-  { name: "Popmenu", url: "https://my.popmenu.com/" },
-  { name: "AppFolio Websites", url: "https://dashboard.appfoliowebsites.com/login" },
-  { name: "Cevado" },
-  { name: "Weebly" },
-  { name: "Webflow", note: "Similar to GoDaddy; sidebar looks like Photoshop" },
-  { name: "NeroMotion CMS" },
-  { name: "Tukios" },
-  { name: "Joomla!" },
-  { name: "Namecheap", url: "https://www.namecheap.com/" },
-  { name: "Bold Trail" },
-  { name: "Hibu Builder", note: "Uses the Duda builder" },
-  { name: "Web Solutions" },
-  { name: "Momentum by Sokal", note: "Nissan builder" },
-  { name: "Havealook" },
-  { name: "TeleVox CMS" },
+const otherBuilders: string[] = [
+  "Odoo",
+  "Vanek Agency Builder",
+  "Craft CMS",
+  "City Park Design and Digital",
+  "PyroCMS",
+  "Web.com",
+  "ProSites",
+  "SilverStripe CMS",
+  "Intercom",
+  "GoDaddy",
+  "OnlineChiro",
+  "Web Force 5",
+  "WYSIWYG Editor",
+  "Foster Web Marketing",
+  "TrailerCentral",
+  "Octane",
+  "Beverly Hills HR",
+  "AAAPOS",
+  "Popmenu",
+  "AppFolio Websites",
+  "Cevado",
+  "Weebly",
+  "Webflow",
+  "NeroMotion CMS",
+  "Tukios",
+  "Joomla!",
+  "Namecheap",
+  "Bold Trail",
+  "Hibu Builder",
+  "Web Solutions",
+  "Momentum by Sokal",
+  "Havealook",
+  "TeleVox CMS",
 ];
 
-const wordpressBuilders: Builder[] = [
-  { name: "WordPress" },
-  { name: "Elementor" },
-  { name: "BxB Builder" },
-  { name: "Divi" },
-  { name: "Breakdance" },
-  { name: "WPBakery" },
-  { name: "BeBuilder" },
-  { name: "Gutenberg" },
-  { name: "Beaver Builder" },
-  { name: "Fusion Builder" },
-  { name: "Cornerstone", note: "More like the GoDaddy UI" },
-  { name: "Bricks", note: "More like VS Code, kinda a hassle to use" },
+const wordpressBuilders: string[] = [
+  "WordPress",
+  "Elementor",
+  "BxB Builder",
+  "Divi",
+  "Breakdance",
+  "WPBakery",
+  "BeBuilder",
+  "Gutenberg",
+  "Beaver Builder",
+  "Fusion Builder",
+  "Cornerstone",
+  "Bricks",
 ];
 
 type PopupKey = "cms" | "wordpress";
 
-const popups: Record<PopupKey, { title: string; subtitle: string; color: string; rows: Builder[] }> = {
+const popups: Record<PopupKey, { title: string; subtitle: string; color: string; rows: string[] }> = {
   cms: {
     title: "Other CMS builders",
     subtitle: "Fireworks Website Development",
@@ -646,28 +644,13 @@ function HomePage() {
                   <tr>
                     <th className="w-12 border border-border px-3 py-2 text-center font-medium text-muted-foreground" />
                     <th className="border border-border px-3 py-2 text-left font-bold">Builder</th>
-                    <th className="border border-border px-3 py-2 text-left font-bold">Notes</th>
                   </tr>
                 </thead>
                 <tbody>
-                  {activePopup.rows.map(({ name, note, url }, i) => (
+                  {activePopup.rows.map((name, i) => (
                     <tr key={name} className="even:bg-secondary/40">
                       <td className="border border-border bg-secondary px-3 py-2 text-center text-muted-foreground">{i + 1}</td>
                       <td className="border border-border px-3 py-2 font-medium">{name}</td>
-                      <td className="border border-border px-3 py-2 text-muted-foreground">
-                        {url ? (
-                          <a
-                            href={url}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="underline underline-offset-2 hover:text-foreground"
-                          >
-                            {new URL(url).hostname.replace(/^www\./, "")}
-                          </a>
-                        ) : (
-                          note ?? "—"
-                        )}
-                      </td>
                     </tr>
                   ))}
                 </tbody>
