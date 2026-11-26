@@ -96,6 +96,21 @@ const otherBuilders = [
   "TeleVox CMS",
 ];
 
+const wordpressBuilders = [
+  "WordPress",
+  "Elementor",
+  "BxB Builder",
+  "Divi",
+  "Breakdance",
+  "WPBakery",
+  "BeBuilder",
+  "Gutenberg",
+  "Beaver Builder",
+  "Fusion Builder",
+  "Cornerstone",
+  "Bricks",
+];
+
 const accents = [
   "bg-[var(--color-18)]",
   "bg-[var(--color-19)]",
