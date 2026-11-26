@@ -23,7 +23,7 @@ const toolGroups: { title: string; items: string[][]; extra?: string }[] = [
     title: "Web design",
     items: [
 ["Duda", "/duda.png"],
-      ["WordPress", "logo-wordpress"],
+      ["WordPress", "logo-wordpress", "wordpress"],
       ["Wix", "logo-wix"],
       ["Squarespace", "logo-squarespace"],
       ["Shopify", "logo-shopify"],
@@ -57,59 +57,77 @@ const toolGroups: { title: string; items: string[][]; extra?: string }[] = [
 
 
 
-const otherBuilders = [
-  "Odoo",
-  "Vanek Agency Builder",
-  "Craft CMS / PRO 5.10.1",
-  "City Park Design and Digital (Duda)",
-  "PyroCMS",
-  "Web.com",
-  "Shopify",
-  "ProSites",
-  "SilverStripe CMS",
-  "Intercom",
-  "GoDaddy",
-  "Squarespace",
-  "OnlineChiro",
-  "Wix",
-  "Web Force 5",
-  "WYSIWYG Editor / Joomla",
-  "Foster Web Marketing",
-  "TrailerCentral",
-  "Octane",
-  "Beverly Hills HR",
-  "AAAPOS",
-  "Popmenu",
-  "AppFolio Websites",
-  "Cevado",
-  "Weebly",
-  "Webflow",
-  "NeroMotion CMS",
-  "Tukios",
-  "Joomla!",
-  "Namecheap",
-  "Bold Trail",
-  "Hibu Builder (Duda)",
-  "Web Solutions",
-  "Momentum by Sokal / Nissan Builder",
-  "Havealook",
-  "TeleVox CMS",
+type Builder = { name: string; note?: string; url?: string };
+
+// Builders that already have a logo card above (WordPress, Wix, Squarespace,
+// Shopify, Duda, Figma) are intentionally left out of this list.
+const otherBuilders: Builder[] = [
+  { name: "Odoo" },
+  { name: "Vanek Agency Builder" },
+  { name: "Craft CMS", note: "PRO 5.10.1" },
+  { name: "City Park Design and Digital", note: "Uses the Duda builder" },
+  { name: "PyroCMS" },
+  { name: "Web.com" },
+  { name: "ProSites" },
+  { name: "SilverStripe CMS" },
+  { name: "Intercom" },
+  { name: "GoDaddy" },
+  { name: "OnlineChiro", url: "https://www.onlinechiro.com/" },
+  { name: "Web Force 5" },
+  { name: "WYSIWYG Editor", note: "Joomla" },
+  { name: "Foster Web Marketing", url: "https://dss.fosterwebmarketing.com/" },
+  { name: "TrailerCentral", url: "https://www.trailercentral.com/account" },
+  { name: "Octane" },
+  { name: "Beverly Hills HR", url: "https://www.beverlyhillshr.com/admin/login" },
+  { name: "AAAPOS", url: "https://aaapos.au/" },
+  { name: "Popmenu", url: "https://my.popmenu.com/" },
+  { name: "AppFolio Websites", url: "https://dashboard.appfoliowebsites.com/login" },
+  { name: "Cevado" },
+  { name: "Weebly" },
+  { name: "Webflow", note: "Similar to GoDaddy; sidebar looks like Photoshop" },
+  { name: "NeroMotion CMS" },
+  { name: "Tukios" },
+  { name: "Joomla!" },
+  { name: "Namecheap", url: "https://www.namecheap.com/" },
+  { name: "Bold Trail" },
+  { name: "Hibu Builder", note: "Uses the Duda builder" },
+  { name: "Web Solutions" },
+  { name: "Momentum by Sokal", note: "Nissan builder" },
+  { name: "Havealook" },
+  { name: "TeleVox CMS" },
 ];
 
-const wordpressBuilders = [
-  "WordPress",
-  "Elementor",
-  "BxB Builder",
-  "Divi",
-  "Breakdance",
-  "WPBakery",
-  "BeBuilder",
-  "Gutenberg",
-  "Beaver Builder",
-  "Fusion Builder",
-  "Cornerstone",
-  "Bricks",
+const wordpressBuilders: Builder[] = [
+  { name: "WordPress" },
+  { name: "Elementor" },
+  { name: "BxB Builder" },
+  { name: "Divi" },
+  { name: "Breakdance" },
+  { name: "WPBakery" },
+  { name: "BeBuilder" },
+  { name: "Gutenberg" },
+  { name: "Beaver Builder" },
+  { name: "Fusion Builder" },
+  { name: "Cornerstone", note: "More like the GoDaddy UI" },
+  { name: "Bricks", note: "More like VS Code, kinda a hassle to use" },
 ];
+
+type PopupKey = "cms" | "wordpress";
+
+const popups: Record<PopupKey, { title: string; subtitle: string; color: string; rows: Builder[] }> = {
+  cms: {
+    title: "Other CMS builders",
+    subtitle: "Fireworks Website Development",
+    color: "bg-[var(--color-19)]",
+    rows: otherBuilders,
+  },
+  wordpress: {
+    title: "WordPress builders",
+    subtitle: "Fireworks Website Development",
+    color: "bg-[var(--color-20)]",
+    rows: wordpressBuilders,
+  },
+};
 
 const accents = [
   "bg-[var(--color-18)]",
@@ -165,6 +183,14 @@ const graphicColumns = (() => {
 const reveal =
   "animate-in fade-in slide-in-from-bottom-8 fill-mode-both duration-700 [animation-timeline:view()] [animation-range:entry_10%_cover_35%] motion-reduce:animate-none";
 
+function ClickHere() {
+  return (
+    <span className="mt-0.5 block text-xs font-medium text-muted-foreground underline underline-offset-2 group-hover:text-foreground">
+      Click here
+    </span>
+  );
+}
+
 function Heading({ n, title, sub }: { n: string; title: string; sub: string }) {
   return (
     <div className={`mb-12 max-w-3xl ${reveal}`}>
@@ -187,7 +213,8 @@ function Heading({ n, title, sub }: { n: string; title: string; sub: string }) {
 
 function HomePage() {
   const [open, setOpen] = useState<number | null>(null);
-  const [cmsOpen, setCmsOpen] = useState(false);
+  const [popup, setPopup] = useState<PopupKey | null>(null);
+  const activePopup = popup ? popups[popup] : null;
   const [view, setView] = useState(0);
   const shown = open === null ? null : graphics[open];
   const viewCount = shown ? shown.views.length : 0;
@@ -202,6 +229,15 @@ function HomePage() {
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [open, viewCount]);
+
+  useEffect(() => {
+    if (popup === null) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setPopup(null);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [popup]);
 
 
   return (
@@ -386,13 +422,12 @@ function HomePage() {
               <div key={group.title} className={reveal}>
                 <h3 className="mb-5 text-xl font-bold tracking-tight">{group.title}</h3>
                 <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
-                  {group.items.map(([name, mark], i) => {
+                  {group.items.map(([name, mark, target], i) => {
                     const accent = accents[(i + g) % accents.length];
-                    return (
-                      <div
-                        key={name}
-                        className="group relative flex items-center gap-3 rounded-2xl border border-border bg-card p-3 shadow-sm transition-all duration-300 hover:-translate-y-1.5 hover:shadow-xl"
-                      >
+                    const cardClass =
+                      "group relative flex items-center gap-3 rounded-2xl border border-border bg-card p-3 text-left shadow-sm transition-all duration-300 hover:-translate-y-1.5 hover:shadow-xl";
+                    const content = (
+                      <>
                         <span
                           className={`absolute -top-2.5 right-3 rounded-sm px-2 py-0.5 text-[0.65rem] font-medium text-white opacity-0 transition-opacity group-hover:opacity-100 ${accent}`}
                         >
@@ -401,14 +436,26 @@ function HomePage() {
                         <div className="flex size-12 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-border bg-white">
                           <img src={img(mark, 200)} width={1024} height={1024} loading="lazy" alt={`${name} logo`} className="size-9 object-contain" />
                         </div>
-                        <span className="min-w-0 font-bold leading-tight">{name}</span>
+                        <span className="min-w-0 leading-tight">
+                          <span className="block font-bold">{name}</span>
+                          {target && <ClickHere />}
+                        </span>
+                      </>
+                    );
+                    return target ? (
+                      <button key={name} type="button" onClick={() => setPopup(target as PopupKey)} className={cardClass}>
+                        {content}
+                      </button>
+                    ) : (
+                      <div key={name} className={cardClass}>
+                        {content}
                       </div>
                     );
                   })}
                   {group.extra && (
                     <button
                       type="button"
-                      onClick={() => setCmsOpen(true)}
+                      onClick={() => setPopup("cms")}
                       className="group relative flex items-center gap-3 rounded-2xl border border-border bg-card p-3 text-left shadow-sm transition-all duration-300 hover:-translate-y-1.5 hover:shadow-xl"
                     >
                       <span className="absolute -top-2.5 right-3 rounded-sm bg-[var(--color-23)] px-2 py-0.5 text-[0.65rem] font-medium opacity-0 transition-opacity group-hover:opacity-100">
@@ -417,7 +464,10 @@ function HomePage() {
                       <div className="flex size-12 shrink-0 items-center justify-center rounded-xl border border-border bg-white text-2xl font-bold">
                         +
                       </div>
-                      <span className="min-w-0 font-bold leading-tight">{group.extra}</span>
+                      <span className="min-w-0 leading-tight">
+                        <span className="block font-bold">{group.extra}</span>
+                        <ClickHere />
+                      </span>
                     </button>
                   )}
                 </div>
@@ -565,22 +615,26 @@ function HomePage() {
         </div>
       </section>
 
-      {cmsOpen && (
+      {activePopup && (
         <div
           role="dialog"
-          aria-label="Other CMS builders"
+          aria-modal="true"
+          aria-label={activePopup.title}
           className="fixed inset-0 z-50 flex items-center justify-center bg-background/90 p-4 backdrop-blur animate-in fade-in"
-          onClick={() => setCmsOpen(false)}
+          onClick={() => setPopup(null)}
         >
           <div
             className="w-full max-w-lg overflow-hidden rounded-xl border border-border bg-card shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex items-center justify-between bg-[var(--color-19)] px-4 py-3 text-white">
-              <span className="font-bold">Other CMS builders</span>
+            <div className={`flex items-center justify-between px-4 py-3 text-white ${activePopup.color}`}>
+              <div>
+                <span className="block font-bold">{activePopup.title}</span>
+                <span className="block text-xs text-white/80">{activePopup.subtitle}</span>
+              </div>
               <button
                 type="button"
-                onClick={() => setCmsOpen(false)}
+                onClick={() => setPopup(null)}
                 className="rounded-full bg-white/20 px-3 py-1 text-sm font-medium hover:bg-white/30"
               >
                 Close
@@ -592,15 +646,28 @@ function HomePage() {
                   <tr>
                     <th className="w-12 border border-border px-3 py-2 text-center font-medium text-muted-foreground" />
                     <th className="border border-border px-3 py-2 text-left font-bold">Builder</th>
-                    <th className="border border-border px-3 py-2 text-left font-bold">Type</th>
+                    <th className="border border-border px-3 py-2 text-left font-bold">Notes</th>
                   </tr>
                 </thead>
                 <tbody>
-                  {otherBuilders.map(([name, type], i) => (
+                  {activePopup.rows.map(({ name, note, url }, i) => (
                     <tr key={name} className="even:bg-secondary/40">
                       <td className="border border-border bg-secondary px-3 py-2 text-center text-muted-foreground">{i + 1}</td>
                       <td className="border border-border px-3 py-2 font-medium">{name}</td>
-                      <td className="border border-border px-3 py-2 text-muted-foreground">{type}</td>
+                      <td className="border border-border px-3 py-2 text-muted-foreground">
+                        {url ? (
+                          <a
+                            href={url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="underline underline-offset-2 hover:text-foreground"
+                          >
+                            {new URL(url).hostname.replace(/^www\./, "")}
+                          </a>
+                        ) : (
+                          note ?? "—"
+                        )}
+                      </td>
                     </tr>
                   ))}
                 </tbody>
